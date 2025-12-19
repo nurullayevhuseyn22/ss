@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="az">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Sevgi Advent Calendar ❤️</title>
+
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: linear-gradient(135deg, #ff4e8b, #ff9aa2);
+        font-family: "Segoe UI", sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: white;
+        overflow: hidden;
+      }
+
+      .container {
+        text-align: center;
+        max-width: 900px;
+        padding: 30px;
+      }
+
+      h1 {
+        font-size: 40px;
+      }
+
+      .calendar {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 15px;
+        margin-top: 30px;
+      }
+
+      .card {
+        height: 100px;
+        background: rgba(255, 255, 255, 0.25);
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 36px;
+        cursor: pointer;
+        transition: 0.3s;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      }
+
+      .card.locked {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+
+      .card:hover:not(.locked) {
+        transform: scale(1.08);
+      }
+
+      .card.opened {
+        background: rgba(255, 255, 255, 0.45);
+      }
+
+      /* MODAL */
+      .modal {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.65);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 10;
+      }
+
+      .modal-content {
+        background: white;
+        color: #ff4e8b;
+        padding: 30px;
+        border-radius: 20px;
+        max-width: 420px;
+        text-align: center;
+        animation: pop 0.4s;
+      }
+
+      video {
+        width: 100%;
+        border-radius: 15px;
+      }
+
+      button {
+        margin-top: 15px;
+        padding: 10px 25px;
+        border: none;
+        border-radius: 25px;
+        background: #ff4e8b;
+        color: white;
+        font-size: 16px;
+        cursor: pointer;
+      }
+
+      @keyframes pop {
+        from {
+          transform: scale(0.7);
+          opacity: 0;
+        }
+        to {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      /* FIREWORKS */
+      .firework {
+        position: absolute;
+        width: 8px;
+        height: 8px;
+        background: transparent;
+        border-radius: 50%;
+        animation: explode 1s forwards;
+      }
+
+      @keyframes explode {
+        to {
+          box-shadow: 0 -80px #fff, 56px -56px #ff0, 80px 0 #f0f, 56px 56px #0ff,
+            0 80px #0f0, -56px 56px #ff6600, -80px 0 #fff, -56px -56px #ff0000;
+          opacity: 0;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <h1>🎄 Sirli Sevgi Calendar</h1>
+      <div class="calendar" id="calendar"></div>
+    </div>
+
+    <div class="modal" id="modal">
+      <div class="modal-content" id="modalContent"></div>
+    </div>
+
+    <script>
+      const icons = [
+        "❤️",
+        "✨",
+        "💌",
+        "🌙",
+        "🎁",
+        "❄️",
+        "🌸",
+        "⭐",
+        "💖",
+        "🍀",
+        "🔥",
+        "💫",
+        "🕯️",
+        "🌹",
+        "🥰",
+        "🎀",
+        "🤍",
+        "🌟",
+        "💝",
+        "☕",
+        "🎶",
+        "🌈",
+        "👑",
+        "🎆",
+      ];
+
+      const messages = [
+        "Bu ilk sürpriz ❤️",
+        "Səni sevmək gözəldir ✨",
+        "Bu da sənə bir öpüş 💌",
+        "Sən mənim ulduzumsan 🌙",
+        "Hər gün səni seçirəm 🎁",
+        "Sən qəlbimi isidirsən ❄️",
+        "Sən mənim çiçəyimsən 🌸",
+        "Sən parlayırsan ⭐",
+        "Ürəyim sənindir 💖",
+        "Sən mənim şansımsan 🍀",
+        "Sən eşqimsən 🔥",
+        "Səninlə sehrlidir 💫",
+        "Sən qəlbimin işığısan 🕯️",
+        "Sən gülümsən 🌹",
+        "Səni sevmək xoşbəxtlikdir 🥰",
+        "Sən mənim hədiyyəmsən 🎀",
+        "Hər şey sənlə gözəldir 🤍",
+        "Sən möcüzəsən 🌟",
+        "Səni çox sevirəm 💝",
+        "Səninlə çay daha dadlıdır ☕",
+        "Səsin musiqidir 🎶",
+        "Sən mənim rəngimsən 🌈",
+        "Sabah 24-ü aç ❤️",
+      ];
+
+      let opened = 0;
+      const calendar = document.getElementById("calendar");
+      const modal = document.getElementById("modal");
+      const modalContent = document.getElementById("modalContent");
+
+      icons.forEach((icon, i) => {
+        const c = document.createElement("div");
+        c.className = "card locked";
+        c.innerHTML = icon;
+        c.onclick = () => openCard(c, i);
+        calendar.appendChild(c);
+      });
+      calendar.children[0].classList.remove("locked");
+
+      function openCard(card, i) {
+        if (card.classList.contains("locked")) return;
+        card.classList.add("opened", "locked");
+        opened++;
+
+        modal.style.display = "flex";
+
+        if (i < 23) {
+          modalContent.innerHTML = `<p>${messages[i]}</p><button onclick="closeModal()">Bağla ❤️</button>`;
+        } else {
+          // FINAL
+          modalContent.innerHTML = `
+        <h2>SƏNİ ÇOX SEVİRƏM ❤️</h2>
+        <video src="video.mp4" controls autoplay></video>
+        <p>Bu son sürpriz yalnız sənədir 🎆</p>
+        <button onclick="closeModal()">❤️</button>`;
+          fireworks();
+        }
+
+        if (calendar.children[opened])
+          calendar.children[opened].classList.remove("locked");
+      }
+
+      function closeModal() {
+        modal.style.display = "none";
+      }
+
+      function fireworks() {
+        for (let i = 0; i < 6; i++) {
+          const f = document.createElement("div");
+          f.className = "firework";
+          f.style.left = Math.random() * window.innerWidth + "px";
+          f.style.top = Math.random() * window.innerHeight + "px";
+          document.body.appendChild(f);
+          setTimeout(() => f.remove(), 1000);
+        }
+      }
+    </script>
+  </body>
+</html>
